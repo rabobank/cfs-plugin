@@ -1,7 +1,7 @@
 package conf
 
 import (
-	"github.com/cloudfoundry/cli/plugin"
+	"code.cloudfoundry.org/cli/plugin"
 )
 
 var (
@@ -10,9 +10,9 @@ var (
 )
 
 const (
-	SET_SECRET = iota
+	ADD_SECRET = iota
 	DEL_SECRET
-	LIST_SECRET
+	LIST_SECRETS
 )
 
 var COMMANDS = []plugin.Command{
@@ -66,9 +66,13 @@ var COMMANDS = []plugin.Command{
 		HelpText: "List all secrets defined in credhub secret for the config server",
 		UsageDetails: plugin.Usage{
 			Usage: "\n" +
-				"cf list-config-server-credhub-secrets <SERVICE_INSTANCE>\n" +
+				"cf list-config-server-credhub-secrets <SERVICE_INSTANCE> [-a <APP>] [-r <ROLES>] [-l <BRANCH>]\n" +
 				"\n" +
-				"  SERVICE_INSTANCE - Config server service instance name the secret is being added to.\n",
+				"  SERVICE_INSTANCE - Config server service instance name the secret is being added to.\n" +
+				"\n" +
+				"  -a <APP>         - Optionally define a comma separated list of apps to which the listed secrets apply.\n" +
+				"  -r <ROLES>       - Optionally define a comma separated list of roles to which the listed secrets apply.\n" +
+				"  -l <BRANCH>      - Optionally define a comma separated list of branches to which the listed secrets apply.\n",
 		},
 	},
 }

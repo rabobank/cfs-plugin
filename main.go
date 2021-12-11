@@ -4,22 +4,30 @@ import (
 	"fmt"
 	"os"
 
+	"code.cloudfoundry.org/cli/plugin"
+	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/commands"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/conf"
-	"github.com/cloudfoundry/cli/plugin"
 )
 
 type CfsPlugin struct{}
 
 func (c *CfsPlugin) Run(cliConnection plugin.CliConnection, args []string) {
+	var e error
+
 	switch args[0] {
-	case conf.COMMANDS[conf.SET_SECRET].Name:
-		fmt.Println("Going to add a secret ")
+	case conf.COMMANDS[conf.ADD_SECRET].Name:
+		e = commands.AddSecret(cliConnection, args)
 	case conf.COMMANDS[conf.DEL_SECRET].Name:
-		fmt.Println("Going to delete a secret")
-	case conf.COMMANDS[conf.LIST_SECRET].Name:
-		fmt.Println("Going to list secrets ")
+		e = commands.DeleteSecret(cliConnection, args)
+	case conf.COMMANDS[conf.LIST_SECRETS].Name:
+		e = commands.ListSecrets(cliConnection, args)
 	default:
 		fmt.Println("Unknown Command ", args[0])
+	}
+
+	if e != nil {
+		fmt.Println("Failed!")
+		os.Exit(1)
 	}
 }
 
