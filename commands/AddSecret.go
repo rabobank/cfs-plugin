@@ -7,17 +7,15 @@ import (
 	"code.cloudfoundry.org/cli/plugin"
 )
 
-func AddSecret(cliConnection plugin.CliConnection, args []string) error {
+func AddSecret(cliConnection plugin.CliConnection, command *CfsCommand) error {
 	fmt.Println("Going to add a secret ")
 
-	parameters := parseArgs(args)
-
 	values := make(map[string]string)
-	switch len(parameters.values) {
+	switch len(command.Parameters) {
 	case 1:
-		json.Unmarshal([]byte(parameters.values[0]), values)
+		json.Unmarshal([]byte(command.Parameters[0]), values)
 	case 2:
-		values[parameters.values[0]] = parameters.values[1]
+		values[command.Parameters[0]] = command.Parameters[1]
 	default:
 		return WrongUsageError
 	}

@@ -6,14 +6,15 @@ import (
 	"code.cloudfoundry.org/cli/plugin"
 )
 
-func ListSecrets(cliConnection plugin.CliConnection, args []string) error {
+func ListSecrets(cliConnection plugin.CliConnection, command *CfsCommand) error {
 	fmt.Println("Going to list secrets ")
 
-	parameters := parseArgs(args)
-
-	if parameters.values != nil && len(parameters.values) > 0 {
-		return WrongUsageError
+	service, e := cliConnection.GetService(command.ServiceName)
+	if e != nil {
+		return e
 	}
+
+	fmt.Println(service)
 
 	return nil
 }
