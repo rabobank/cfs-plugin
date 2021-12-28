@@ -1,8 +1,9 @@
 package util
 
 import (
+	"bytes"
 	"crypto/tls"
-	"fmt"
+	"io"
 	"io/ioutil"
 	"net/http"
 
@@ -18,6 +19,7 @@ type HttpRequest struct {
 	header     http.Header
 	tlsOptions *tls.Config
 	e          error
+	content    io.Reader
 }
 
 func Request(urlComponents ...string) *HttpRequest {
@@ -84,31 +86,12 @@ func (r *HttpRequest) IgnoringSsl() *HttpRequest {
 	return r
 }
 
-func (r *HttpRequest) Get() ([]byte, error) {
-	response, e := r.GetResponse()
-	if e != nil {
-		return nil, e
-	}
-	defer response.Body.Close()
-
-	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusBadRequest {
-		fmt.Println(response)
-		return nil, errors.New("failed request")
-	}
-
-	body, e := ioutil.ReadAll(response.Body)
-	if e != nil {
-		return nil, e
-	}
-	return body, nil
-}
-
-func (r *HttpRequest) GetResponse() (*http.Response, error) {
+func (r *HttpRequest) DoWithResponse(method string) (*http.Response, error) {
 	if r.e != nil {
 		return nil, r.e
 	}
 
-	request, e := http.NewRequest(http.MethodGet, r.url, nil)
+	request, e := http.NewRequest(method, r.url, r.content)
 	if e != nil {
 		return nil, e
 	}
@@ -119,12 +102,40 @@ func (r *HttpRequest) GetResponse() (*http.Response, error) {
 	}
 
 	request.Header = r.header
+
 	response, e := client.Do(request)
 	if e != nil {
 		return nil, e
 	}
 
 	return response, nil
+}
+
+func (r *HttpRequest) Do(method string) ([]byte, error) {
+	response, e := r.DoWithResponse(method)
+	if e != nil {
+		return nil, e
+	}
+	defer response.Body.Close()
+
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusBadRequest {
+		return nil, errors.New("failed request")
+	}
+
+	body, e := ioutil.ReadAll(response.Body)
+	if e != nil {
+		return nil, e
+	}
+	return body, nil
+}
+
+func (r *HttpRequest) Get() ([]byte, error) {
+	return r.Do(http.MethodGet)
+}
+
+func (r *HttpRequest) Post(content []byte) ([]byte, error) {
+	r.content = bytes.NewReader(content)
+	return r.Do(http.MethodPost)
 }
 
 func (r *HttpRequest) transport() *tls.Config {

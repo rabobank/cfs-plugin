@@ -38,7 +38,7 @@ func (c *CfsPlugin) Run(cliConnection plugin.CliConnection, args []string) {
 
 	switch args[0] {
 	case conf.COMMANDS[conf.ADD_SECRET].Name:
-		e = commands.AddSecret(cliConnection, command)
+		e = commands.AddSecret(service, token, command)
 	case conf.COMMANDS[conf.DEL_SECRET].Name:
 		e = commands.DeleteSecret(cliConnection, command)
 	case conf.COMMANDS[conf.LIST_SECRETS].Name:

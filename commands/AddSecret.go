@@ -2,22 +2,37 @@ package commands
 
 import (
 	"encoding/json"
-	"fmt"
 
-	"code.cloudfoundry.org/cli/plugin"
+	plugin_models "code.cloudfoundry.org/cli/plugin/models"
+	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
 )
 
-func AddSecret(cliConnection plugin.CliConnection, command *CfsCommand) error {
-	fmt.Println("Going to add a secret ")
+func AddSecret(service *plugin_models.GetService_Model, token string, command *CfsCommand) error {
 
-	values := make(map[string]string)
+	var secrets map[string]string
 	switch len(command.Parameters) {
 	case 1:
-		json.Unmarshal([]byte(command.Parameters[0]), values)
+		if e := json.Unmarshal([]byte(command.Parameters[0]), secrets); e != nil {
+			return e
+		}
 	case 2:
-		values[command.Parameters[0]] = command.Parameters[1]
+		secrets = map[string]string{command.Parameters[0]: command.Parameters[1]}
 	default:
-		return WrongUsageError
+		return BadCommandSyntaxError
+	}
+
+	bytes, e := json.Marshal(secrets)
+	if e != nil {
+		return e
+	}
+
+	url := ConfigServerActionUrl(service, "add", command)
+
+	_, e = util.Request(url).Sending("application/json").
+		Accepting("application/json").
+		WithAuthorization(token).Post(bytes)
+	if e != nil {
+		return e
 	}
 
 	return nil
