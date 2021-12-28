@@ -1,20 +1,38 @@
 package commands
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
+	"strings"
 
-	"code.cloudfoundry.org/cli/plugin"
+	plugin_models "code.cloudfoundry.org/cli/plugin/models"
+	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
 )
 
-func ListSecrets(cliConnection plugin.CliConnection, command *CfsCommand) error {
+func ListSecrets(service *plugin_models.GetService_Model, token string, command *CfsCommand) error {
 	fmt.Println("Going to list secrets ")
 
-	service, e := cliConnection.GetService(command.ServiceName)
+	url := service.DashboardUrl[:len(service.DashboardUrl)-10] + "/secrets/list"
+	if command.Apps != nil {
+		url = url + "?apps=" + strings.Join(command.Apps, ",")
+		if command.Profiles != nil {
+			url = url + "&profiles=" + strings.Join(command.Profiles, ",")
+			if command.Labels != nil {
+				url = url + "&labels=" + strings.Join(command.Labels, ",")
+			}
+		}
+	}
+
+	body, e := util.Request(url).
+		Accepting("application/json").
+		WithAuthorization(token).Get()
 	if e != nil {
 		return e
 	}
 
-	fmt.Println(service)
-
+	secrets := new(bytes.Buffer)
+	json.Indent(secrets, body, "", " ")
+	fmt.Println(secrets.String())
 	return nil
 }

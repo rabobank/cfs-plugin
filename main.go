@@ -7,6 +7,7 @@ import (
 
 	"code.cloudfoundry.org/cli/cf/errors"
 	"code.cloudfoundry.org/cli/plugin"
+	plugin_models "code.cloudfoundry.org/cli/plugin/models"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/commands"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/conf"
 )
@@ -24,7 +25,16 @@ func (c *CfsPlugin) Run(cliConnection plugin.CliConnection, args []string) {
 		os.Exit(1)
 	}
 
-	_, e = validateServiceInstance(cliConnection, command.ServiceName)
+	service, e := validateServiceInstance(cliConnection, command.ServiceName)
+	if e != nil {
+		fmt.Println(e)
+		os.Exit(1)
+	}
+	token, e := cliConnection.AccessToken()
+	if e != nil {
+		fmt.Println(e)
+		os.Exit(1)
+	}
 
 	switch args[0] {
 	case conf.COMMANDS[conf.ADD_SECRET].Name:
@@ -32,7 +42,7 @@ func (c *CfsPlugin) Run(cliConnection plugin.CliConnection, args []string) {
 	case conf.COMMANDS[conf.DEL_SECRET].Name:
 		e = commands.DeleteSecret(cliConnection, command)
 	case conf.COMMANDS[conf.LIST_SECRETS].Name:
-		e = commands.ListSecrets(cliConnection, command)
+		e = commands.ListSecrets(service, token, command)
 	default:
 		fmt.Println("Unknown Command ", args[0])
 	}
@@ -44,7 +54,7 @@ func (c *CfsPlugin) Run(cliConnection plugin.CliConnection, args []string) {
 	}
 }
 
-func validateServiceInstance(cliConnection plugin.CliConnection, ServiceName string) (interface{}, error) {
+func validateServiceInstance(cliConnection plugin.CliConnection, ServiceName string) (*plugin_models.GetService_Model, error) {
 	serviceInstance, e := cliConnection.GetService(ServiceName)
 	if e != nil {
 		return nil, e
@@ -54,11 +64,12 @@ func validateServiceInstance(cliConnection plugin.CliConnection, ServiceName str
 		return nil, errors.New("operation in progress")
 	}
 
-	if !strings.HasPrefix(serviceInstance.DashboardUrl, "/dashboard") {
+	if !strings.HasSuffix(serviceInstance.DashboardUrl, "/dashboard") {
+		fmt.Println(serviceInstance)
 		return nil, errors.New("unsupported service")
 	}
 
-	return serviceInstance, nil
+	return &serviceInstance, nil
 }
 
 func (c *CfsPlugin) GetMetadata() plugin.PluginMetadata {

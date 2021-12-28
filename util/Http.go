@@ -2,6 +2,7 @@ package util
 
 import (
 	"crypto/tls"
+	"fmt"
 	"io/ioutil"
 	"net/http"
 
@@ -16,18 +17,23 @@ type HttpRequest struct {
 	url        string
 	header     http.Header
 	tlsOptions *tls.Config
+	e          error
 }
 
-func Request(urlComponents ...string) (*HttpRequest, error) {
+func Request(urlComponents ...string) *HttpRequest {
+	result := &HttpRequest{header: http.Header{}}
+
 	components := len(urlComponents)
 	if urlComponents == nil || components == 0 {
-		return nil, InvalidUrlError
+		result.e = InvalidUrlError
+		return result
 	}
 
 	url := urlComponents[0]
 	lenComponent := len(url)
 	if lenComponent == 0 {
-		return nil, InvalidUrlError
+		result.e = InvalidUrlError
+		return result
 	}
 	if url[lenComponent-1] == '/' {
 		url = url[:lenComponent-1]
@@ -35,7 +41,8 @@ func Request(urlComponents ...string) (*HttpRequest, error) {
 
 	for i := 1; i < components; i++ {
 		if len(urlComponents[i]) == 0 {
-			return nil, InvalidUrlError
+			result.e = InvalidUrlError
+			return result
 		}
 		if urlComponents[i][0] != '/' {
 			url = url + "/"
@@ -43,8 +50,8 @@ func Request(urlComponents ...string) (*HttpRequest, error) {
 		url = url + urlComponents[i]
 	}
 
-	result := &HttpRequest{url: url}
-	return result, nil
+	result.url = url
+	return result
 }
 
 func (r *HttpRequest) WithAuthorization(authorization string) *HttpRequest {
@@ -85,6 +92,7 @@ func (r *HttpRequest) Get() ([]byte, error) {
 	defer response.Body.Close()
 
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusBadRequest {
+		fmt.Println(response)
 		return nil, errors.New("failed request")
 	}
 
@@ -96,6 +104,10 @@ func (r *HttpRequest) Get() ([]byte, error) {
 }
 
 func (r *HttpRequest) GetResponse() (*http.Response, error) {
+	if r.e != nil {
+		return nil, r.e
+	}
+
 	request, e := http.NewRequest(http.MethodGet, r.url, nil)
 	if e != nil {
 		return nil, e
@@ -105,6 +117,8 @@ func (r *HttpRequest) GetResponse() (*http.Response, error) {
 	if r.tlsOptions != nil {
 		client.Transport = &http.Transport{TLSClientConfig: r.tlsOptions}
 	}
+
+	request.Header = r.header
 	response, e := client.Do(request)
 	if e != nil {
 		return nil, e
