@@ -3,7 +3,9 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
+	"code.cloudfoundry.org/cli/cf/errors"
 	"code.cloudfoundry.org/cli/plugin"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/commands"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/conf"
@@ -12,11 +14,17 @@ import (
 type CfsPlugin struct{}
 
 func (c *CfsPlugin) Run(cliConnection plugin.CliConnection, args []string) {
+	if args[0] == "CLI-MESSAGE-UNINSTALL" {
+		return
+	}
+
 	command, e := commands.ParseCommand(args)
 	if e != nil {
 		fmt.Println(e)
 		os.Exit(1)
 	}
+
+	_, e = validateServiceInstance(cliConnection, command.ServiceName)
 
 	switch args[0] {
 	case conf.COMMANDS[conf.ADD_SECRET].Name:
@@ -31,8 +39,26 @@ func (c *CfsPlugin) Run(cliConnection plugin.CliConnection, args []string) {
 
 	if e != nil {
 		fmt.Println("Failed!")
+		fmt.Println(e)
 		os.Exit(1)
 	}
+}
+
+func validateServiceInstance(cliConnection plugin.CliConnection, ServiceName string) (interface{}, error) {
+	serviceInstance, e := cliConnection.GetService(ServiceName)
+	if e != nil {
+		return nil, e
+	}
+
+	if serviceInstance.LastOperation.State == "in progress" {
+		return nil, errors.New("operation in progress")
+	}
+
+	if !strings.HasPrefix(serviceInstance.DashboardUrl, "/dashboard") {
+		return nil, errors.New("unsupported service")
+	}
+
+	return serviceInstance, nil
 }
 
 func (c *CfsPlugin) GetMetadata() plugin.PluginMetadata {
