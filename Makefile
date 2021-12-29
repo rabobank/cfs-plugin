@@ -9,32 +9,24 @@ endif
 
 COMMIT_HASH=$(git rev-parse --short=8 HEAD 2>/dev/null)
 BUILD_TIME=$(date +%FT%T%z`)
-LDFLAGS=-ldflags "-d -s -w \
-	-X dev.azure.com/raboweb/panzer/_git/csf-plugin/conf.CommitHash=${COMMIT_HASH} \
-	-X dev.azure.com/raboweb/panzer/_git/csf-plugin/conf.BuildTime=${BUILD_TIME} \
-	-X dev.azure.com/raboweb/panzer/_git/csf-plugin/conf.VersionTag=${VERSION_TAG}"
 
-all: build linux darwin windows
+all: linux darwin windows
 
 clean:
 	go clean
-	if [ -f ${BINARY} ] ; then rm ${BINARY} ; fi
+	rm -fr target
 
 release: clean linux darwin windows
 
 install:
-	go install ${LDFLAGS}
-
-build:
-	if [ -f ${BINARY} ] ; then rm ${BINARY} ; fi
-	go get -v ./... && go build -o ./target/linux_amd64/${BINARY} ${LDFLAGS} .
+	go install
 
 linux:
-	CGO_ENABLED=0 go get -v ./... && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build ${LDFLAGS} -a -installsuffix cgo -o ./target/linux_amd64/${BINARY} .
+	CGO_ENABLED=0 go get -v ./... && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build ${LDFLAGS} -a -installsuffix cgo -o ./target/linux_amd64/${BINARY}_linux .
 
 darwin:
-	go get -v ./... && GOOS=darwin GOARCH=amd64 go build -o ./target/darwin_amd64/${BINARY} .
+	go get -v ./... && GOOS=darwin GOARCH=amd64 go build -o ./target/darwin_amd64/${BINARY}_macos .
 #	cf install-plugin ./target/darwin_amd64/cfs-plugin -f
 
 windows:
-	go get -v ./... && GOOS=windows GOARCH=amd64 go build -o ./target/windows_amd64/${BINARY} .
+	go get -v ./... && GOOS=windows GOARCH=amd64 go build -o ./target/windows_amd64/${BINARY}_windows .
