@@ -2,6 +2,7 @@ package commands
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"code.cloudfoundry.org/cli/plugin/models"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
@@ -27,5 +28,6 @@ func DeleteSecret(service *plugin_models.GetService_Model, token string, command
 		return e
 	}
 
+	fmt.Println("Existing secrets from given list deleted.")
 	return nil
 }

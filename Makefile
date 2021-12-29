@@ -34,7 +34,7 @@ linux:
 
 darwin:
 	go get -v ./... && GOOS=darwin GOARCH=amd64 go build -o ./target/darwin_amd64/${BINARY} .
-	cf install-plugin ./target/darwin_amd64/cfs-plugin -f
+#	cf install-plugin ./target/darwin_amd64/cfs-plugin -f
 
 windows:
-	go get -v ./... && GOOS=windows GOARCH=amd64 go build -o ./target/windows_amd64/${BINARY} ${LDFLAGS} .
+	go get -v ./... && GOOS=windows GOARCH=amd64 go build -o ./target/windows_amd64/${BINARY} .

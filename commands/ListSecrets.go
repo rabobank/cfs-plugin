@@ -1,7 +1,6 @@
 package commands
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 
@@ -19,8 +18,38 @@ func ListSecrets(service *plugin_models.GetService_Model, token string, command 
 		return e
 	}
 
-	secrets := new(bytes.Buffer)
-	json.Indent(secrets, body, "", " ")
-	fmt.Println(secrets.String())
+	// let's present it as a tree
+	secretsTree := make(map[string]map[string]map[string][]string)
+	var secrets []map[string]string
+	if e = json.Unmarshal(body, &secrets); e != nil {
+		return e
+	}
+
+	for _, secret := range secrets {
+		appName := secret["app"]
+		appSecrets, found := secretsTree[appName]
+		if !found {
+			appSecrets = make(map[string]map[string][]string)
+			secretsTree[appName] = appSecrets
+		}
+
+		profileName := secret["profile"]
+		appProfileSecrets, found := appSecrets[profileName]
+		if !found {
+			appProfileSecrets = make(map[string][]string)
+			appSecrets[profileName] = appProfileSecrets
+		}
+
+		labelName := secret["label"]
+		appProfileLabelSecrets, found := appProfileSecrets[labelName]
+		if !found {
+			appProfileSecrets[labelName] = []string{secret["name"]}
+		} else {
+			appProfileSecrets[labelName] = append(appProfileLabelSecrets, secret["name"])
+		}
+	}
+
+	tidySecrets, e := json.MarshalIndent(secretsTree, "", "  ")
+	fmt.Println(string(tidySecrets))
 	return nil
 }

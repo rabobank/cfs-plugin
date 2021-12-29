@@ -2,6 +2,7 @@ package commands
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"code.cloudfoundry.org/cli/plugin/models"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
@@ -37,5 +38,6 @@ func AddSecret(service *plugin_models.GetService_Model, token string, command *C
 		return e
 	}
 
+	fmt.Println("OK")
 	return nil
 }
