@@ -3,7 +3,7 @@ package commands
 import (
 	"encoding/json"
 
-	plugin_models "code.cloudfoundry.org/cli/plugin/models"
+	"code.cloudfoundry.org/cli/plugin/models"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
 )
 
@@ -12,7 +12,9 @@ func AddSecret(service *plugin_models.GetService_Model, token string, command *C
 	var secrets map[string]string
 	switch len(command.Parameters) {
 	case 1:
-		if e := json.Unmarshal([]byte(command.Parameters[0]), secrets); e != nil {
+		// let's validate the json
+		secrets = make(map[string]string)
+		if e := json.Unmarshal([]byte(command.Parameters[0]), &secrets); e != nil {
 			return e
 		}
 	case 2:
@@ -30,7 +32,7 @@ func AddSecret(service *plugin_models.GetService_Model, token string, command *C
 
 	_, e = util.Request(url).Sending("application/json").
 		Accepting("application/json").
-		WithAuthorization(token).Post(bytes)
+		WithAuthorization(token).PostContent(bytes)
 	if e != nil {
 		return e
 	}

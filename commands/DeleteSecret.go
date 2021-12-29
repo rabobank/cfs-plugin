@@ -1,16 +1,30 @@
 package commands
 
 import (
-	"fmt"
+	"encoding/json"
 
-	"code.cloudfoundry.org/cli/plugin"
+	"code.cloudfoundry.org/cli/plugin/models"
+	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
 )
 
-func DeleteSecret(cliConnection plugin.CliConnection, command *CfsCommand) error {
-	fmt.Println("Going to delete a secret")
+func DeleteSecret(service *plugin_models.GetService_Model, token string, command *CfsCommand) error {
 
-	if command.Parameters == nil || len(command.Parameters) < 1 {
-		return WrongUsageError
+	if len(command.Parameters) < 1 {
+		return BadCommandSyntaxError
+	}
+
+	bytes, e := json.Marshal(command.Parameters)
+	if e != nil {
+		return e
+	}
+
+	url := ConfigServerActionUrl(service, "delete", command)
+
+	_, e = util.Request(url).Sending("application/json").
+		Accepting("application/json").
+		WithAuthorization(token).DeleteContent(bytes)
+	if e != nil {
+		return e
 	}
 
 	return nil

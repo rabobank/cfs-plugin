@@ -86,6 +86,11 @@ func (r *HttpRequest) IgnoringSsl() *HttpRequest {
 	return r
 }
 
+func (r *HttpRequest) WithContent(content []byte) *HttpRequest {
+	r.content = bytes.NewReader(content)
+	return r
+}
+
 func (r *HttpRequest) DoWithResponse(method string) (*http.Response, error) {
 	if r.e != nil {
 		return nil, r.e
@@ -133,9 +138,22 @@ func (r *HttpRequest) Get() ([]byte, error) {
 	return r.Do(http.MethodGet)
 }
 
-func (r *HttpRequest) Post(content []byte) ([]byte, error) {
+func (r *HttpRequest) Post() ([]byte, error) {
+	return r.Do(http.MethodPost)
+}
+
+func (r *HttpRequest) PostContent(content []byte) ([]byte, error) {
 	r.content = bytes.NewReader(content)
 	return r.Do(http.MethodPost)
+}
+
+func (r *HttpRequest) Delete() ([]byte, error) {
+	return r.Do(http.MethodDelete)
+}
+
+func (r *HttpRequest) DeleteContent(content []byte) ([]byte, error) {
+	r.content = bytes.NewReader(content)
+	return r.Do(http.MethodDelete)
 }
 
 func (r *HttpRequest) transport() *tls.Config {
