@@ -36,7 +36,8 @@ func ParseCommand(args []string) (*CfsCommand, error) {
 	i := 2
 	length := len(args)
 	for ; i < length; i++ {
-		if args[i][0] == '-' {
+		sw := args[i]
+		if sw[0] == '-' {
 			if i == length {
 				return nil, BadCommandSyntaxError
 			}
@@ -48,7 +49,7 @@ func ParseCommand(args []string) (*CfsCommand, error) {
 		for j, app := range values {
 			values[j] = strings.TrimSpace(app)
 		}
-		switch args[i] {
+		switch sw {
 		case "-a":
 			command.Apps = values
 		case "-p":
