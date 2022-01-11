@@ -12,7 +12,7 @@ deps:
 	go get -v ./...
 
 tests: deps
-	go test .
+	go test ./...
 
 linux: tests
 	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o ./target/linux_amd64/${BINARY} .
