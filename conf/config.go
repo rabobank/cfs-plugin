@@ -17,8 +17,8 @@ var COMMANDS = []plugin.Command{
 		HelpText: "Add secrets to config server",
 		UsageDetails: plugin.Usage{
 			Usage: "\n" +
-				"cf add-config-server-credhub-secrets <SERVICE_INSTANCE> [-a <APP> [-p <PROFILE> [-l <BRANCH>]]] <JSON_OBJECT>\n" +
-				"cf add-config-server-credhub-secrets <SERVICE_INSTANCE> [-a <APP> [-p <PROFILE> [-l <BRANCH>]]] <NAME> <VALUE>\n" +
+				"cf add-config-server-secrets <SERVICE_INSTANCE> [-a <APP> [-p <PROFILE> [-l <BRANCH>]]] <JSON_OBJECT>\n" +
+				"cf add-config-server-secrets <SERVICE_INSTANCE> [-a <APP> [-p <PROFILE> [-l <BRANCH>]]] <NAME> <VALUE>\n" +
 				"\n" +
 				"  SERVICE_INSTANCE - Config server service instance name the secret is being added to.\n" +
 				"\n" +
@@ -47,7 +47,7 @@ var COMMANDS = []plugin.Command{
 				"\n" +
 				"  SERVICE_INSTANCE - Config server service instance name the secret is being deleted from.\n" +
 				"\n" +
-				"  NAMES            - Secret names (property names) to delete.\n" +
+				"  NAMES            - Secret names (property names) to delete. Multiple name can be provided separated by spaces.\n" +
 				"\n" +
 				"  -a <APP>         - Optionally define a comma separated list of apps from which the secret should be deleted.\n" +
 				"                     If not present the secret will be deleted from the default app configuration.\n" +
@@ -65,7 +65,7 @@ var COMMANDS = []plugin.Command{
 		HelpText: "List all secrets defined for the config server",
 		UsageDetails: plugin.Usage{
 			Usage: "\n" +
-				"cf list-config-server-secrets <SERVICE_INSTANCE> [-a <APP> [-p <PRODILE> [-l <BRANCH>]]]\n" +
+				"cf list-config-server-secrets <SERVICE_INSTANCE> [-a <APP> [-p <PROFILE> [-l <BRANCH>]]]\n" +
 				"\n" +
 				"  SERVICE_INSTANCE - Config server service instance name.\n" +
 				"\n" +
