@@ -4,11 +4,6 @@ import (
 	"code.cloudfoundry.org/cli/plugin"
 )
 
-var (
-	// Variables to identify the build
-	CommitHash, VersionTag, BuildTime string
-)
-
 const (
 	ADD_SECRET = iota
 	DEL_SECRET
