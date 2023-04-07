@@ -74,18 +74,10 @@ func validateServiceInstance(cliConnection plugin.CliConnection, ServiceName str
 
 func (c *CfsPlugin) GetMetadata() plugin.PluginMetadata {
 	return plugin.PluginMetadata{
-		Name: "cloud-foundry-services",
-		Version: plugin.VersionType{
-			Major: 1,
-			Minor: 0,
-			Build: 0,
-		},
-		MinCliVersion: plugin.VersionType{
-			Major: 6,
-			Minor: 51,
-			Build: 0,
-		},
-		Commands: conf.COMMANDS,
+		Name:          "cloud-foundry-services",
+		Version:       plugin.VersionType{Major: 1, Minor: 0, Build: 4},
+		MinCliVersion: plugin.VersionType{Major: 6, Minor: 51, Build: 0},
+		Commands:      conf.COMMANDS,
 	}
 }
 
