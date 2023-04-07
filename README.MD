@@ -1,2 +1,3 @@
 # cfs-plugin
-CF 
+
+CF plugin to interact with the cf config-server. 
