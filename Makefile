@@ -6,7 +6,7 @@ clean:
 	go clean
 	if [ -f ./target/linux_amd64/${BINARY} ] ; then rm ./target/linux_amd64/${BINARY} ; fi
 	if [ -f ./target/darwin_amd64/${BINARY} ] ; then rm ./target/darwin_amd64/${BINARY} ; fi
-	if [ -f ./target/darwin_amd64/${BINARY} ] ; then rm ./target/darwin_arm64/${BINARY} ; fi
+	if [ -f ./target/darwin_arm64/${BINARY} ] ; then rm ./target/darwin_arm64/${BINARY} ; fi
 	if [ -f ./target/windows_amd64/${BINARY} ] ; then rm ./target/windows_amd64/${BINARY} ; fi
 
 deps:
