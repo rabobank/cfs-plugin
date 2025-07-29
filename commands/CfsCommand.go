@@ -37,7 +37,7 @@ func ParseCommand(args []string) (*CfsCommand, error) {
 	length := len(args)
 	for ; i < length; i++ {
 		sw := args[i]
-		if sw[0] == '-' {
+		if len(sw) > 0 && sw[0] == '-' {
 			if i == length {
 				return nil, BadCommandSyntaxError
 			}
