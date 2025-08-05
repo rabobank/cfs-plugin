@@ -5,6 +5,8 @@ go 1.23.0
 toolchain go1.24.5
 
 replace (
+	github.com/envoyproxy/protoc-gen-validate => github.com/envoyproxy/protoc-gen-validate v1.0.3
+	github.com/golang/glog => github.com/golang/glog v1.2.4
 	golang.org/x/crypto => golang.org/x/crypto v0.40.0
 	golang.org/x/net => golang.org/x/net v0.42.0
 	golang.org/x/text => golang.org/x/text v0.27.0
