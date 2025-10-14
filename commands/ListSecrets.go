@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"code.cloudfoundry.org/cli/plugin"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
+	plugins "github.com/rabobank/cf-plugins"
 )
 
-func ListSecrets(connection plugin.CliConnection, command *CfsCommand) error {
+func ListSecrets(connection plugins.CliConnection, command *CfsCommand) error {
 	token, e := connection.AccessToken()
 	if e != nil {
 		return e

@@ -11,7 +11,7 @@ import (
 
 type CfsPlugin struct{}
 
-func (c *CfsPlugin) Run(cliConnection plugin.CliConnection, args []string) {
+func (c *CfsPlugin) Execute(cliConnection plugins.CliConnection, args []string) {
 	if args[0] == "CLI-MESSAGE-UNINSTALL" {
 		return
 	}
@@ -46,5 +46,5 @@ func main() {
 		os.Exit(1)
 	}
 
-	plugins.Start(new(CfsPlugin))
+	plugins.Execute(new(CfsPlugin))
 }

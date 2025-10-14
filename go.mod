@@ -4,7 +4,6 @@ go 1.25.0
 
 replace (
 	github.com/envoyproxy/protoc-gen-validate => github.com/envoyproxy/protoc-gen-validate v1.0.3
-	github.com/golang/glog => github.com/golang/glog v1.2.4
 	golang.org/x/crypto => golang.org/x/crypto v0.40.0
 	golang.org/x/net => golang.org/x/net v0.42.0
 	golang.org/x/text => golang.org/x/text v0.27.0
@@ -15,7 +14,7 @@ replace (
 )
 
 //code.cloudfoundry.org/cli v7.1.0+incompatible
-require github.com/rabobank/cf-plugins v0.0.1
+require github.com/rabobank/cf-plugins v0.0.2
 
 require (
 	github.com/codegangsta/inject v0.0.0-20150114235600-33e0aa1cb7c0 // indirect
@@ -28,7 +27,10 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-require code.cloudfoundry.org/cli v7.1.0+incompatible
+require (
+	code.cloudfoundry.org/cli v7.1.0+incompatible
+	github.com/cloudfoundry/go-cfclient/v3 v3.0.0-alpha.15
+)
 
 require (
 	code.cloudfoundry.org/bytefmt v0.0.0-20211005130812-5bb3c17173e5 // indirect
@@ -47,7 +49,6 @@ require (
 	github.com/charlievieth/fs v0.0.2 // indirect
 	github.com/cloudfoundry/bosh-cli v6.4.1+incompatible // indirect
 	github.com/cloudfoundry/bosh-utils v0.0.294 // indirect
-	github.com/cloudfoundry/go-cfclient/v3 v3.0.0-alpha.15 // indirect
 	github.com/cppforlife/go-patch v0.2.0 // indirect
 	github.com/cyphar/filepath-securejoin v0.2.3 // indirect
 	github.com/fatih/color v1.13.0 // indirect
