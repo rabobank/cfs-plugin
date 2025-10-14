@@ -4,11 +4,20 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"code.cloudfoundry.org/cli/plugin/models"
+	"code.cloudfoundry.org/cli/plugin"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
 )
 
-func DeleteSecret(service *plugin_models.GetService_Model, token string, command *CfsCommand) error {
+func DeleteSecret(connection plugin.CliConnection, command *CfsCommand) error {
+	token, e := connection.AccessToken()
+	if e != nil {
+		return e
+	}
+
+	service, e := validateServiceInstance(connection, command.Target)
+	if e != nil {
+		return e
+	}
 
 	if len(command.Parameters) < 1 {
 		return BadCommandSyntaxError
