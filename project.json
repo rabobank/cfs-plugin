@@ -1,5 +1,5 @@
 {
   "Name": "Cloud Foundry CFS plugin",
   "Description": "Cloud Foundry Services CF cli plugin",
-  "Version": "1.1.0"
+  "Version": "1.1.1-SNAPSHOT"
 }
