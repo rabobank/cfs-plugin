@@ -3,7 +3,7 @@ package commands
 import (
 	"strings"
 
-	"code.cloudfoundry.org/cli/plugin"
+	"code.cloudfoundry.org/cli/v8/plugin"
 	plugins "github.com/rabobank/cf-plugins"
 )
 

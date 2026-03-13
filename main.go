@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"code.cloudfoundry.org/cli/plugin"
+	"code.cloudfoundry.org/cli/v8/plugin"
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/commands"
 	"github.com/rabobank/cf-plugins"
 )

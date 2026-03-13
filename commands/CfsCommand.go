@@ -1,10 +1,10 @@
 package commands
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
-	"code.cloudfoundry.org/cli/cf/errors"
 	plugins "github.com/rabobank/cf-plugins"
 )
 

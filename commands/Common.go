@@ -1,12 +1,12 @@
 package commands
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
-	"code.cloudfoundry.org/cli/cf/errors"
-	"code.cloudfoundry.org/cli/plugin"
-	plugin_models "code.cloudfoundry.org/cli/plugin/models"
+	"code.cloudfoundry.org/cli/v8/plugin"
+	plugin_models "code.cloudfoundry.org/cli/v8/plugin/models"
 )
 
 func ConfigServerActionUrl(service *plugin_models.GetService_Model, action string, command *CfsCommand) string {

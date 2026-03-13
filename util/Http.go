@@ -3,11 +3,9 @@ package util
 import (
 	"bytes"
 	"crypto/tls"
+	"errors"
 	"io"
-	"io/ioutil"
 	"net/http"
-
-	"code.cloudfoundry.org/cli/cf/errors"
 )
 
 var (
@@ -127,7 +125,7 @@ func (r *HttpRequest) Do(method string) ([]byte, error) {
 		return nil, errors.New("failed request")
 	}
 
-	body, e := ioutil.ReadAll(response.Body)
+	body, e := io.ReadAll(response.Body)
 	if e != nil {
 		return nil, e
 	}
