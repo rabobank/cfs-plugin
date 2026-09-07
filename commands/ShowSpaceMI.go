@@ -8,12 +8,12 @@ import (
 
 	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
 	"github.com/cloudfoundry/go-cfclient/v3/client"
-	"github.com/cloudfoundry/go-cfclient/v3/resource"
 	plugins "github.com/rabobank/cf-plugins"
 )
 
 const (
-	DefaultBrokerName = "cfs-broker"
+	DefaultBrokerName       = "cfs-broker"
+	MiInfoEndpointAttribute = "mi-info-endpoint"
 )
 
 func ShowSpaceMi(connection plugins.CliConnection, command *CfsCommand) (e error) {
@@ -45,20 +45,32 @@ func ShowSpaceMi(connection plugins.CliConnection, command *CfsCommand) (e error
 		spaceGuid = space.GUID
 	}
 
-	var broker *resource.ServiceBroker
 	brokerName := DefaultBrokerName
 	if customBrokerName := command.Switches["b"]; customBrokerName != nil {
 		brokerName = customBrokerName.(string)
 	}
 
-	broker, e = c.ServiceBrokers.Single(context.Background(), &client.ServiceBrokerListOptions{
-		Names: client.Filter{Values: []string{brokerName}},
+	plan, e := c.ServicePlans.Single(context.Background(), &client.ServicePlanListOptions{
+		ServiceBrokerNames: client.Filter{Values: []string{brokerName}},
 	})
 	if e != nil {
-		return
+		return e
+	}
+	if plan.BrokerCatalog.Metadata == nil {
+		return fmt.Errorf("unable to retrieve %s from service plan metadata", MiInfoEndpointAttribute)
 	}
 
-	body, e := util.Request(broker.URL, "mi", "spaces", spaceGuid).
+	planMetadata := make(map[string]any)
+	if e = json.Unmarshal(*plan.BrokerCatalog.Metadata, &planMetadata); e != nil {
+		return fmt.Errorf("could not parse service plan metadata: %w", e)
+	}
+
+	miInfoEndpoint, isType := planMetadata[MiInfoEndpointAttribute].(string)
+	if !isType || miInfoEndpoint == "" {
+		return fmt.Errorf("unable to retrieve %s from service plan metadata", MiInfoEndpointAttribute)
+	}
+
+	body, e := util.Request(miInfoEndpoint, spaceGuid).
 		Accepting("application/json").
 		WithAuthorization(token).Get()
 	if e != nil {
@@ -70,9 +82,18 @@ func ShowSpaceMi(connection plugins.CliConnection, command *CfsCommand) (e error
 		return e
 	}
 
-	id := result["mi-id"]
+	id, isType := result["mi-id"].(string)
+	if !isType || id == "" {
+		return fmt.Errorf("broker response does not contain a managed identity ID")
+	}
+	objectId, isType := result["mi-object-id"].(string)
+	if !isType || objectId == "" {
+		return fmt.Errorf("broker response does not contain a managed identity object ID")
+	}
+
 	fmt.Println("ID", id)
-	fmt.Println("Name", id.(string)[strings.LastIndex(id.(string), "/")+1:])
+	fmt.Println("Name", id[strings.LastIndex(id, "/")+1:])
+	fmt.Println("Object ID", objectId)
 
 	return nil
 }
