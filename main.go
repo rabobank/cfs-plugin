@@ -32,7 +32,7 @@ func (c *CfsPlugin) Execute(cliConnection plugins.CliConnection, args []string) 
 func (c *CfsPlugin) GetMetadata() plugin.PluginMetadata {
 	return plugin.PluginMetadata{
 		Name:          "cloud-foundry-services",
-		Version:       plugin.VersionType{Major: 1, Minor: 1, Build: 2},
+		Version:       plugin.VersionType{Major: 1, Minor: 1, Build: 3},
 		MinCliVersion: plugin.VersionType{Major: 6, Minor: 51, Build: 0},
 		Commands:      commands.Commands.Commands(),
 	}
