@@ -134,17 +134,21 @@ var Commands = CommandsConfiguration{
 			HelpText: "Shows id of the azure MI associated to the current space if it exists",
 			UsageDetails: plugin.Usage{
 				Usage: "\n" +
-					"cf space-mi [ <SPACE> ] [-b <BROKER> ]\n" +
+					"cf space-mi [ <SPACE> ] [-s <SERVICE_OFFERING> ] [-p <SERVICE_PLAN> ]\n" +
 					"\n" +
 					"  SPACE - optionally set the space name to check for an azure MI. Default will use the current space.\n" +
 					"\n" +
-					"  -b <BROKER> - optionally define the broker to use. Default will be \"cfs-broker\".\n",
+					"  -s <SERVICE_OFFERING> - optionally define the service offering to use. Default is \"cf.config-hub\".\n" +
+					"  -p <SERVICE_PLAN>     - optionally define the service plan to use. Default is \"standard\".\n",
 			},
 		},
 		TargetMandatory: false,
 		Switches: map[string]SwitchConfiguration{
-			"b": {
-				ValueName: "BROKER",
+			"s": {
+				ValueName: "SERVICE_OFFERING",
+			},
+			"p": {
+				ValueName: "SERVICE_PLAN",
 			},
 		},
 		Processor: ShowSpaceMi,

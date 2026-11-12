@@ -122,6 +122,9 @@ func (r *HttpRequest) Do(method string) ([]byte, error) {
 	defer response.Body.Close()
 
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusBadRequest {
+		// JV: eventually add this to debug
+		// body, _ := io.ReadAll(response.Body)
+		// fmt.Println(body)
 		return nil, errors.New("failed request")
 	}
 
