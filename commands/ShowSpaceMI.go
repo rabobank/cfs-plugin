@@ -12,17 +12,20 @@ import (
 )
 
 const (
-	DefaultBrokerName       = "cfs-broker"
-	MiInfoEndpointAttribute = "mi-info-endpoint"
+	DefaultServiceOfferingName = "cf.config-hub"
+	DefaultServicePlanName     = "standard"
+	MiInfoEndpointAttribute    = "mi-info-endpoint"
 )
 
 func ShowSpaceMi(connection plugins.CliConnection, command *CfsCommand) (e error) {
+	// fmt.Println("calling show space mi")
 	c := connection.CfClient()
 	token, e := connection.AccessToken()
 	if e != nil {
 		return e
 	}
 
+	// fmt.Println("have cli connection and token")
 	var spaceGuid string
 	if len(command.Target) == 0 {
 		currentSpace, e := connection.GetCurrentSpace()
@@ -44,20 +47,28 @@ func ShowSpaceMi(connection plugins.CliConnection, command *CfsCommand) (e error
 		}
 		spaceGuid = space.GUID
 	}
+	// fmt.Println("space GUID:", spaceGuid)
 
-	brokerName := DefaultBrokerName
-	if customBrokerName := command.Switches["b"]; customBrokerName != nil {
-		brokerName = customBrokerName.(string)
+	serviceOfferingName := DefaultServiceOfferingName
+	if customServiceOfferingName := command.Switches["s"]; customServiceOfferingName != nil {
+		serviceOfferingName = customServiceOfferingName.(string)
+	}
+	servicePlanName := DefaultServicePlanName
+	if customServicePlanName := command.Switches["p"]; customServicePlanName != nil {
+		servicePlanName = customServicePlanName.(string)
 	}
 
+	// fmt.Println("plan and offering:", serviceOfferingName, servicePlanName)
 	plan, e := c.ServicePlans.Single(context.Background(), &client.ServicePlanListOptions{
-		ServiceBrokerNames: client.Filter{Values: []string{brokerName}},
+		Names:                client.Filter{Values: []string{servicePlanName}},
+		ServiceOfferingNames: client.Filter{Values: []string{serviceOfferingName}},
 	})
 	if e != nil {
+		fmt.Printf("failed to get service plan %s/%s\n", serviceOfferingName, servicePlanName)
 		return e
 	}
 	if plan.BrokerCatalog.Metadata == nil {
-		return fmt.Errorf("unable to retrieve %s from service plan metadata", MiInfoEndpointAttribute)
+		return fmt.Errorf("service plan has no catalog metadata")
 	}
 
 	planMetadata := make(map[string]any)
@@ -70,6 +81,7 @@ func ShowSpaceMi(connection plugins.CliConnection, command *CfsCommand) (e error
 		return fmt.Errorf("unable to retrieve %s from service plan metadata", MiInfoEndpointAttribute)
 	}
 
+	// fmt.Println("mi info endpoint:", miInfoEndpoint)
 	body, e := util.Request(miInfoEndpoint, spaceGuid).
 		Accepting("application/json").
 		WithAuthorization(token).Get()
