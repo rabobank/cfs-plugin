@@ -27,3 +27,5 @@ windows:
 apple:
 	GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -o ./target/darwin_arm64/${BINARY} .
 
+local-deploy: apple
+	cf install-plugin ./target/darwin_arm64/${BINARY} -f
