@@ -1,5 +1,9 @@
 # cfs-plugin
 
+[![Latest release](https://img.shields.io/github/v/release/rabobank/cfs-plugin)](https://github.com/rabobank/cfs-plugin/releases/latest)
+[![Build and Release](https://github.com/rabobank/cfs-plugin/actions/workflows/test-build-release.yml/badge.svg?branch=main)](https://github.com/rabobank/cfs-plugin/actions/workflows/test-build-release.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+
 `cfs-plugin` extends the Cloud Foundry CLI (`cf`). It lets you add, list, and delete secrets in a Config Server service instance, and look up the Azure managed identity associated with a Cloud Foundry space.
 
 ## Build from source
