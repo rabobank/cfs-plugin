@@ -1,13 +1,12 @@
-module dev.azure.com/raboweb/panzer/_git/cfs-plugin
+module github.com/rabobank/cfs-plugin
 
-go 1.26.9
+go 1.27.5
 
-replace (
-	golang.org/x/net => golang.org/x/net v0.62.0
-)
+replace golang.org/x/net => golang.org/x/net v0.65.0
+
 require (
 	code.cloudfoundry.org/cli/v8 v8.19.1
-	github.com/cloudfoundry/go-cfclient/v3 v3.0.0-beta.2
+	github.com/cloudfoundry/go-cfclient/v3 v3.0.0
 	github.com/rabobank/cf-plugins v1.0.1
 )
 

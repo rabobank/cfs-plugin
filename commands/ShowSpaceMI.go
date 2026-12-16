@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
 	"github.com/cloudfoundry/go-cfclient/v3/client"
 	plugins "github.com/rabobank/cf-plugins"
+	"github.com/rabobank/cfs-plugin/util"
 )
 
 const (

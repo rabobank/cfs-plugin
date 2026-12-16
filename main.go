@@ -6,8 +6,8 @@ import (
 	"strconv"
 
 	"code.cloudfoundry.org/cli/v8/plugin"
-	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/commands"
 	"github.com/rabobank/cf-plugins"
+	"github.com/rabobank/cfs-plugin/commands"
 )
 
 // Release builds override these defaults with linker flags.

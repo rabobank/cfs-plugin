@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"dev.azure.com/raboweb/panzer/_git/cfs-plugin/util"
 	plugins "github.com/rabobank/cf-plugins"
+	"github.com/rabobank/cfs-plugin/util"
 )
 
 func ListSecrets(connection plugins.CliConnection, command *CfsCommand) error {
